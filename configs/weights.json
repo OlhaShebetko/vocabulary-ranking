@@ -1,0 +1,7 @@
+{
+  "visual": 0.25,
+  "semantic": 0.25,
+  "cefr": 0.20,
+  "educational": 0.15,
+  "context": 0.15
+}
