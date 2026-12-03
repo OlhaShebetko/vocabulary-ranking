@@ -1,0 +1,7 @@
+{
+  "model": "Salesforce/blip-image-captioning-base",
+  "revision": "82a37760796d32b1411fe092ab5d4e227313294b",
+  "device": "auto",
+  "max_new_tokens": 40,
+  "local_files_only": false
+}

@@ -1,0 +1,5 @@
+{
+  "model": "yolo11n.pt",
+  "confidence_threshold": 0.25,
+  "device": "auto"
+}

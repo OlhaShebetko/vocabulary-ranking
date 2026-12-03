@@ -1,0 +1,5 @@
+# Install only into a separate v2 environment; never upgrade v1 in place.
+spacy==3.8.11
+nltk==3.9.2
+ijson==3.4.0.post0
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl

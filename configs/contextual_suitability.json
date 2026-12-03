@@ -1,0 +1,5 @@
+{
+  "weights": {"grounding": 0.4, "caption": 0.25, "scene": 0.2, "independent_sources": 0.1, "description": 0.05},
+  "related_concept_strength": 0.5,
+  "corroboration_scale": 1.0
+}

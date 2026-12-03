@@ -1,0 +1,103 @@
+{
+  "method_version": "v2",
+  "phase": "development",
+  "dataset_a": "../data/dataset_a.json",
+  "split_manifest": "../data/splits/dataset_a_split.json",
+  "output_dir": "../results/scientific-coco-v2-development",
+  "development_images": 4000,
+  "random_seed": 42,
+  "selection_rule": "all original development physical groups; no outcome-based sampling",
+  "base": {
+    "cefr": {
+      "decay_lambda": 1.0,
+      "unknown_cefr": "default",
+      "unknown_score": 0.5
+    },
+    "cefr_lexicon": "../data/cefr.csv",
+    "context": {
+      "cache_dir": null,
+      "device": "auto",
+      "local_files_only": true,
+      "max_new_tokens": 40,
+      "model": "Salesforce/blip-image-captioning-base",
+      "revision": "82a37760796d32b1411fe092ab5d4e227313294b"
+    },
+    "contextual": {
+      "corroboration_scale": 1.0,
+      "related_concept_strength": 0.5,
+      "weights": {
+        "caption": 0.25,
+        "description": 0.05,
+        "grounding": 0.4,
+        "independent_sources": 0.1,
+        "scene": 0.2
+      }
+    },
+    "detector": {
+      "cache_dir": null,
+      "confidence_threshold": 0.25,
+      "device": "auto",
+      "local_files_only": true,
+      "model": "yolo11n.pt"
+    },
+    "educational": {
+      "unknown_frequency": "default",
+      "unknown_score": 0.5
+    },
+    "k": 5,
+    "lexical_statistics": "../data/lexical_statistics.csv",
+    "normalization_constant_score": 0.0,
+    "normalization_ranges": [],
+    "normalization_strategy": "identity",
+    "random_seed": 42,
+    "semantic": {
+      "cache_dir": null,
+      "device": "auto",
+      "image_cache_size": 4,
+      "local_files_only": true,
+      "model": "openai/clip-vit-base-patch32",
+      "prompt_template": "{word}",
+      "revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+      "text_batch_size": 64,
+      "text_cache_size": 512
+    },
+    "visual": {
+      "area_exponent": 0.5,
+      "count_scale": 2.0,
+      "weights": {
+        "area": 0.25,
+        "confidence": 0.5,
+        "count": 0.15,
+        "position": 0.1
+      }
+    },
+    "weights": {
+      "cefr": 0.5744249004141022,
+      "context": 0.0010345252187915928,
+      "educational": 0.13978944579791924,
+      "semantic": 0.12459820396540469,
+      "visual": 0.1601529246037823
+    }
+  },
+  "v2": {
+    "method_version": "v2",
+    "generation_rule": "v2-resource-compatible-base-plus-bounded-wordnet",
+    "nlp_model": "en_core_web_sm",
+    "nlp_model_version": "3.8.0",
+    "wordnet_directory": ".cache/v2-nlp",
+    "wordnet_revision": "550b6625bcef1f2abff2ff770a5a0d272c9c6b2a",
+    "wordnet_sha256": "cbda5ea6eef7f36a97a43d4a75f85e07fccbb4f23657d27b4ccbc93e2646ab59",
+    "max_candidates": 64,
+    "max_expansions_per_anchor": 3,
+    "max_synsets": 1,
+    "include_immediate_hypernym": true,
+    "require_cefr": true,
+    "require_frequency": true
+  },
+  "evidence_sources": [
+    "../results/scientific-coco-v2-development-pilot/development_evidence",
+    "../results/scientific-coco-v2-development-stage1/development_evidence",
+    "../results/scientific-coco-v2-development-stage2/development_evidence"
+  ],
+  "cpu_threads": 2
+}

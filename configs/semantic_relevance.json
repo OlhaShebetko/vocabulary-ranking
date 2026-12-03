@@ -1,0 +1,10 @@
+{
+  "model": "openai/clip-vit-base-patch32",
+  "revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+  "device": "auto",
+  "prompt_template": "a photo of {word}",
+  "local_files_only": false,
+  "text_batch_size": 64,
+  "image_cache_size": 4,
+  "text_cache_size": 512
+}

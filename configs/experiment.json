@@ -1,0 +1,53 @@
+{
+  "dataset_a": "../data/dataset_a.json",
+  "dataset_b": "../data/dataset_b.json",
+  "split_manifest": "../data/splits/dataset_a_split.json",
+  "output_dir": "../results",
+  "random_seed": 42,
+  "development_fraction": 0.8,
+  "stratify": true,
+  "experiment": {
+    "cefr_lexicon": "../data/cefr.csv",
+    "lexical_statistics": "../data/lexical_statistics.csv",
+    "detector": {
+      "device": "cpu",
+      "confidence_threshold": 0.25
+    },
+    "context": {
+      "device": "cpu"
+    },
+    "semantic": {
+      "device": "cpu",
+      "prompt_template": "a photo of {word}"
+    },
+    "k": 5
+  },
+  "parameter_candidates": [
+    {
+      "detector": {
+        "confidence_threshold": 0.35
+      }
+    },
+    {
+      "cefr": {
+        "decay_lambda": 0.5
+      }
+    },
+    {
+      "semantic": {
+        "prompt_template": "{word}"
+      }
+    }
+  ],
+  "weight_search": {
+    "search_strategy": "dirichlet",
+    "number_of_trials": 100,
+    "k": 5,
+    "cv_folds": 1
+  },
+  "target_levels": [
+    "A2",
+    "B1",
+    "B2"
+  ]
+}

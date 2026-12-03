@@ -1,0 +1,34 @@
+{
+  "source": "results/scientific-coco-v2-development/final_freeze/final_weight_search.csv",
+  "source_sha256": "65346736212832f3c08a4f101b5ee2b421e7becc4d6ba3ec03e836d3310a244f",
+  "phase": "final_training_refit",
+  "fold": "all_development",
+  "n_trials": 680,
+  "trial_range": [
+    0,
+    679
+  ],
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "initial_ndcg": 0.39104597015323633,
+  "best_ndcg": 0.4243944835700093,
+  "global_best_trials_in_this_phase": [
+    475
+  ],
+  "selected_seed": 45,
+  "selected_trial": 475,
+  "selected_weights": {
+    "cefr": 0.6915528144308032,
+    "context": 0.0,
+    "educational": 0.0,
+    "semantic": 0.1272227096219571,
+    "visual": 0.1812244759472397
+  },
+  "score_type": "full-development training objective, not OOF evaluation",
+  "neural_inference_calls": 0
+}

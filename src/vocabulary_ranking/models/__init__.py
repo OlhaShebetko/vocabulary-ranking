@@ -13,6 +13,11 @@ class CEFRLevel(str, Enum):
     C1 = "C1"
     C2 = "C2"
 
+    @property
+    def ordinal(self) -> int:
+        """Ordered CEFR scale: A1=1, A2=2, B1=3, B2=4, C1=5, C2=6."""
+        return tuple(CEFRLevel).index(self) + 1
+
 
 def unit_interval(value: float, name: str) -> None:
     if isinstance(value, bool) or not isfinite(value) or not 0 <= value <= 1:
@@ -45,6 +50,32 @@ class DetectedObject:
         object.__setattr__(self, "bbox", tuple(self.bbox))
 
 
+    @property
+    def center(self) -> tuple[float, float]:
+        """Normalized center in the same image coordinate system as bbox."""
+        x1, y1, x2, y2 = self.bbox
+        return ((x1 + x2) / 2, (y1 + y2) / 2)
+
+
+@dataclass(frozen=True)
+class ContextEvidence:
+    """Trace one context value to a detector instance, caption, or rule."""
+    category: str
+    value: str
+    source: str
+    detail: str = ""
+    confidence: float | None = None
+
+    def __post_init__(self) -> None:
+        if self.category not in {"scene_labels", "actions", "roles", "attributes", "related_concepts", "caption"}:
+            raise ValueError("Invalid context evidence category")
+        nonempty(self.value, "value")
+        if self.source not in {"detector", "caption", "derived_context"}:
+            raise ValueError("Invalid context evidence source")
+        if self.confidence is not None:
+            unit_interval(self.confidence, "confidence")
+
+
 @dataclass(frozen=True)
 class SceneContext:
     scene_labels: tuple[str, ...] = ()
@@ -53,6 +84,7 @@ class SceneContext:
     attributes: tuple[str, ...] = ()
     related_concepts: tuple[str, ...] = ()
     caption: str | None = None
+    provenance: tuple[ContextEvidence, ...] = ()
 
 
 @dataclass(frozen=True)

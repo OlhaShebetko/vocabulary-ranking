@@ -1,0 +1,5 @@
+baseline,mean_paired_ndcg_difference,ci95_low,ci95_high,ci_excludes_zero,simultaneous_4_baseline_ci_low,simultaneous_4_baseline_ci_high,n_image_clusters,n_records,resamples,seed,cluster,strongest_baseline
+visual,0.06414115162018126,0.058586391271296286,0.06988077013646896,True,0.05672012459855426,0.07147176429483679,2000,6000,2000,42,physical image; all three CEFR levels together,False
+semantic,0.1120791263994087,0.10573281388633045,0.11913084223659563,True,0.10400098717334484,0.12148432516227828,2000,6000,2000,42,physical image; all three CEFR levels together,False
+cefr,0.04905130811078254,0.04644878591898401,0.05181711226229239,True,0.0457220354135479,0.052644666043743106,2000,6000,2000,42,physical image; all three CEFR levels together,True
+educational,0.1919515315900322,0.18322158302900285,0.20036494151035691,True,0.18045689037775717,0.20375598564716318,2000,6000,2000,42,physical image; all three CEFR levels together,False

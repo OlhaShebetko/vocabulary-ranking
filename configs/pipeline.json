@@ -1,0 +1,8 @@
+{
+  "cefr_lexicon": "../data/cefr.csv",
+  "lexical_statistics": "../data/lexical_statistics.csv",
+  "detector": {"model": "yolo11n.pt", "device": "cpu"},
+  "context": {"device": "cpu"},
+  "semantic": {"device": "cpu", "prompt_template": "a photo of {word}"},
+  "normalization": {"strategy": "identity"}
+}

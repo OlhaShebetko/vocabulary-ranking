@@ -1,0 +1,5 @@
+{
+  "weights": {"confidence": 0.5, "area": 0.25, "count": 0.15, "position": 0.1},
+  "area_exponent": 0.5,
+  "count_scale": 2.0
+}

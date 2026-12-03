@@ -1,4 +1,4 @@
-"""Offline evaluation contract; concrete metrics and datasets come later."""
+"""Offline evaluation contract; metric implementations live in metrics.py."""
 from typing import Mapping, Protocol, Sequence
 from ..models import RankedWord
 

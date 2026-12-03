@@ -1,0 +1,5 @@
+{
+  "decay_lambda": 1.0,
+  "unknown_cefr": "default",
+  "unknown_score": 0.5
+}

@@ -1,0 +1,56 @@
+{
+  "method_version": "v2",
+  "phase": "development",
+  "development_config": "experiment.v2.development.json",
+  "evidence_dir": "../results/scientific-coco-v2-development/development_evidence",
+  "output_dir": "../results/scientific-coco-v2-development/tuning",
+  "frozen_path": "experiment.v2.frozen.json",
+  "outer_folds": 5,
+  "fold_seed": 42,
+  "inner_validation_fraction": 0.2,
+  "optimization_seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "trials_per_seed": 128,
+  "K": 5,
+  "bootstrap_resamples": 2000,
+  "bootstrap_seed": 42,
+  "parameters": [
+    {
+      "name": "P1_one_expansion",
+      "values": {
+        "max_expansions_per_anchor": 1,
+        "include_immediate_hypernym": true
+      }
+    },
+    {
+      "name": "P2_synonyms_only",
+      "values": {
+        "max_expansions_per_anchor": 3,
+        "include_immediate_hypernym": false
+      }
+    },
+    {
+      "name": "P3_original_v2",
+      "values": {
+        "max_expansions_per_anchor": 3,
+        "include_immediate_hypernym": true
+      }
+    }
+  ],
+  "parameter_tie_rule": "earlier conservative grid entry",
+  "final_parameter_rule": "modal inner-selection winner across outer folds; earliest grid entry breaks vote ties",
+  "final_weights_rule": "best primary training NDCG on all development for modal parameter; validation performance remains nested OOF",
+  "freeze_rule": "modal parameter >=3/5; Proposed paired simultaneous CI above strongest pure baseline; no strongest ablation significantly better in simultaneous comparison",
+  "normalization": "identity; no fitting",
+  "context_selection": "syntax/ontology and matching fixed; no new Context thresholds",
+  "nested_ablation_rule": "renormalize selected per-fold Proposed weights; disabled weights zero",
+  "baseline_tie_rule": "alphabetic only",
+  "weighted_tie_rule": "final desc, semantic desc, word asc",
+  "neural_inference_allowed": false,
+  "nested_zero_active_mass_policy": "equal weights among active criteria; fixed before validation"
+}
