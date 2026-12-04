@@ -1,41 +1,31 @@
-# Публікаційний набір і відтворюваність
+# Технічні межі відтворення
 
-## Політика
+## Переносимий inference та historical sealed replay
 
-Публікуються весь `src/`, `scripts/`, `tests/`, `requirements/`, переносимі research configs, вибрана документація та точний allowlist результатів у `.gitignore`. Git index не змінюється під час підготовки. Локальні datasets, результати й sealed configuration не видаляються.
+`python -m vocabulary_ranking proposed-v2` запускає фінальну композицію методу через `v2/portable.py`: незмінний v1 candidate generator, v2 criterion-context, identity normalization, фінальні ваги й τ. Для цього не потрібні приватні експериментальні кеші або попередні результати. Ресурсні шляхи можна перевизначати; наукові параметри й lexical checksums перевіряються. Невідповідність завершує запуск помилкою, а не запускає підбір параметрів.
 
-У `results/` дозволено тільки прямо названі файли. Узагальнені wildcard для всіх CSV/JSON не використовуються. Публікуються scripts аналізу за початковими шляхами, щоб не змінювати ROOT та локальні імпорти. Вони збережені як research utilities, а не як автономні inference entry points.
+Це не historical sealed replay. Оригінальні `configs/experiment.v2.final.json` та `.sha256` прив’язані до початкових manifests, resources, code/runtime hashes і локальних bindings; вони залишаються в локальному архіві без редагування. `scripts/evaluate_v2_final.py` та `scripts/verify_v2_final.py` зберігають ці перевірки. Сам clone не постачає приватного архіву й не дає підстав заявляти про повторення завершеного історичного експерименту. Не можна замінити sealed JSON переносимим JSON і залишити старий seal.
 
-## Що означають каталоги результатів
+Загальний CLI без підкоманди `proposed-v2` використовує загальний pipeline; назва ranking strategy `proposed` сама по собі не активує фінальну v2 композицію.
 
-- `table_4_6_audit/`: Proposed v2 COCO val2017 development/internal comparison; helper потребує початкового кешу.
-- `table_4_7_audit/`: точні ретроспективні SUN397 v2 metrics, а не новий full v2 inference; helper потребує cached matrices та frozen bindings.
-- `table_4_9_audit/`: перевірені baseline/proposed blind-holdout aggregates і paired bootstrap.
-- `sun397_gold_coverage_audit/`: Full/Non-empty sensitivity, counts та image-level bootstrap; не зміна primary evaluation.
-- `scientific-coco-v2-final-holdout/`: остаточні aggregate metrics, baselines, nested ablations, counts і paired comparisons.
-- `scientific-coco-v2-development/final_freeze/`: компактна історія пошуку ваг і development aggregates; це не portable freeze record.
-- `section_4_2_4_figures/`, `tau_sensitivity/`: графік weight search та окремий fixed-weight development sensitivity τ.
-- `section_4_2_5_error_analysis/`, `section_4_2_5_recall_methodology_audit/`: агреговані counts/coverage/oracle. FP/TN умовні щодо локальної множини candidates ∪ positive references.
-- `candidate_generation_research/`: додатковий post-hoc challenger, не заміна Proposed v2; control60 — повторно використаний піднабір, не untouched test.
+## Дані та результати
 
-CSV і графіки дозволені без переписування чисел. Повні per-record references, candidates, images та matrices не публікуються. Source/replay scripts можуть вимагати саме ці зовнішні inputs і відмовлятися від роботи без них; це очікуваний fail-closed режим.
+Опубліковані `data/manifests/` містять похідні переліки ідентичності зображень і розбиття, але не є заміною runtime dataset JSON або sealed manifests. Після повторної підготовки перевіряйте відповідність цих переліків, hashes і розбиття; не припускайте автоматичної тотожності історичному архіву.
 
-## Три рівні відтворення
+У `results/` залишено компактні остаточні таблиці, без переписування чисел:
 
-1. **Software verification:** install + synthetic tests у чистому checkout; не потребує датасетів і нейромережевих ваг.
-2. **Новий inference/experiment:** офіційні ресурси, власні локальні images, models/NLP, переносимі configs і нова output directory. Загальний CLI використовує загальний pipeline. Команда `python -m vocabulary_ranking proposed-v2` і `configs/proposed_v2.portable.json` окремо забезпечують переносимий inference фінальної v2 архітектури без приватного архіву. Вони не відтворюють історичний seal.
-3. **Точний історичний replay:** потребує початкового приватного архіву sealed inputs, score caches, manifests, environment і bindings. Clone цього репозиторію сам по собі його не забезпечує.
+- `scientific-coco-v2-final-holdout/`: фінальні Proposed/baseline/ablation metrics, paired comparison та статистика кандидатів/еталонів.
+- `scientific-coco-v2-development/final_freeze/final_development_metrics.csv`: збережене development-зведення; його phase-label не підміняє provenance процедури.
+- `table_4_6_audit/table_4_6_v2.csv`: COCO val2017 development/internal для фінальної конфігурації.
+- `table_4_7_audit/`: ретроспективно відновлені SUN397 v2 metrics і розподіл за CEFR.
+- `sun397_gold_coverage_audit/`: full/non-empty gold та CEFR-зведення; це окремий аналіз складу вибірки.
+- `section_4_2_5_error_analysis/`: coverage, локальна матриця та oracle Recall@5; FP/TN умовні щодо candidates ∪ positive references.
+- `tau_sensitivity/tau_sensitivity.csv`: окремий fixed-weight development sensitivity analysis, не зміна final τ.
 
-Фінальні `configs/experiment.v2.final.json` і `.sha256` містять абсолютні provenance paths та checksums. Вони збережені локально без змін і виключені з Git. Не можна відредагувати шляхи й залишити старі seal/hash. `final_evaluation.py` перевіряє фіксовані історичні hashes; `final_freeze.py` також прив'язаний до дослідницького протоколу та попередніх кешів. Публічні configs для development/tuning зберігають первинні правила, але не постачають відсутні кеші.
+Імена історичних каталогів таблиць збережено для простежуваності. Скрипти ретроспективних аудитів, альтернативні генератори, проміжні search histories і дубльовані графіки не потрібні для штатного inference та винесені з публікаційного набору. Повний `src/` і його автоматизовані тести залишено. Окремі research CLI залишено, оскільки їх використовують тести та засоби перевірки протоколу.
 
-Попередні runbooks описують локальні workflows. Їхні команди frozen evaluation потребують історичних inputs; вони не є гарантією автономного запуску після clone. Не запускайте tuning/freeze поверх завершеного експерименту. Параметри не добираються за internal, external чи holdout outcomes.
+## Середовище та права
 
-## Дані, права та ліцензія
+Платформний publication lock перевірено на macOS ARM64 / Python 3.14 / CPU. GPU й інші платформи не гарантують побітового числового збігу. Моделі та NLP-ресурси мають pinned revisions; версії середовища й результати нового запуску слід зберігати окремо.
 
-Raw COCO/SUN397, EFLLex/SUBTLEX-derived tables, WordNet/model weights і custom photos не включені. Отримуйте їх із описаних джерел та перевіряйте їхні умови використання. Незаповнені human annotations не подаються як виконана валідація. Ліцензію власного коду має обрати авторка; автоматично вона не додається.
-
-## Перевірка набору
-
-`scripts/export_publication.py --output /absolute/new/directory` копіює лише allowlisted Git-visible files, без Git index/commit/push. Наявна непорожня destination відхиляється. Тестування експорту виконується у новому venv. Залежності з `requirements/*macos-arm64-py314.lock.txt` платформні; установка за pyproject ranges не тотожна історичному runtime.
-
-Публічний `requirements/publication-macos-arm64-py314.lock.txt` зберігає історичні dependency pins, але не editable Git-посилання на початковий каркас. Оригінальний `v2-macos-arm64-py314.lock.txt` не змінюється та залишається локально. Після встановлення dependency lock встановіть поточний checkout через `pip install --no-deps -e .`.
+Фото, raw datasets, великі анотації, pretrained weights і корпуси не поширюються разом із кодом. Умови кожного зовнішнього джерела перевіряються окремо. Ліцензію власного коду не додано.

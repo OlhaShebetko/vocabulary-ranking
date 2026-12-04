@@ -31,60 +31,41 @@ htmlcov/
 *.partial
 *.tmp
 
-# External data/resources are obtained separately; retain only instructions.
+
+# External resources remain local; publish only identity lists/instructions.
 /data/*
 !/data/README.md
 !/data/splits/
 /data/splits/*
 !/data/splits/README.md
+!/data/manifests/
+/data/manifests/*
+!/data/manifests/coco_train2017_holdout_images.csv
+!/data/manifests/coco_val2017_images.csv
+!/data/manifests/metadata.json
+!/data/manifests/sun397_images.csv
 
-# Historical sealed configuration remains local, byte-for-byte unchanged.
 /configs/experiment.v2.final.json
 /configs/experiment.v2.final.sha256
+/requirements/v2-macos-arm64-py314.lock.txt
 
-# Publish only the reviewed documentation below.
+# Reviewed technical documentation.
 /docs/*
-!/docs/MODEL_SETUP.md
-!/docs/GROUND_TRUTH.md
-!/docs/SUN397_ACQUISITION.md
-!/docs/V2_DEVELOPMENT.md
-!/docs/V2_TUNING.md
 !/docs/EXPERIMENT_RUNBOOK.md
-!/docs/FAILURE_RECOVERY.md
+!/docs/FINAL_HOLDOUT_V2.md
+!/docs/GROUND_TRUTH.md
+!/docs/MODEL_SETUP.md
 !/docs/PUBLICATION.md
+!/docs/SUN397_ACQUISITION.md
+!/docs/V2_TUNING.md
 
-# Exact publication allowlist: no inference caches, images or raw references.
+# Final aggregate tables only.
 /results/*
-!/results/candidate_generation_research/
-/results/candidate_generation_research/*
-!/results/candidate_generation_research/confusion_A2.png
-!/results/candidate_generation_research/confusion_A2.svg
-!/results/candidate_generation_research/confusion_B1.png
-!/results/candidate_generation_research/confusion_B1.svg
-!/results/candidate_generation_research/confusion_B2.png
-!/results/candidate_generation_research/confusion_B2.svg
-!/results/candidate_generation_research/confusion_all_clean.png
-!/results/candidate_generation_research/confusion_all_clean.svg
-!/results/candidate_generation_research/control60/
-/results/candidate_generation_research/control60/*
-!/results/candidate_generation_research/control60/summary.csv
-!/results/candidate_generation_research/development_comparison.csv
-!/results/candidate_generation_research/evaluate_control.py
-!/results/candidate_generation_research/generator.py
-!/results/candidate_generation_research/original_v2_confusion_counts.csv
-!/results/candidate_generation_research/plot_clean_confusion.py
-!/results/candidate_generation_research/research_config.json
-!/results/candidate_generation_research/run.py
-!/results/candidate_generation_research/selected_frozen.json
-!/results/candidate_generation_research/test_research.py
 !/results/scientific-coco-v2-development/
 /results/scientific-coco-v2-development/*
 !/results/scientific-coco-v2-development/final_freeze/
 /results/scientific-coco-v2-development/final_freeze/*
-!/results/scientific-coco-v2-development/final_freeze/all_development_seed_weights.csv
 !/results/scientific-coco-v2-development/final_freeze/final_development_metrics.csv
-!/results/scientific-coco-v2-development/final_freeze/final_weight_search.csv
-!/results/scientific-coco-v2-development/final_freeze/inner_seed_selection.csv
 !/results/scientific-coco-v2-final-holdout/
 /results/scientific-coco-v2-final-holdout/*
 !/results/scientific-coco-v2-final-holdout/ablations.csv
@@ -95,64 +76,26 @@ htmlcov/
 !/results/scientific-coco-v2-final-holdout/paired_comparisons.csv
 !/results/scientific-coco-v2-final-holdout/reference_statistics.csv
 !/results/scientific-coco-v2-final-holdout/tp_fp_fn.csv
-!/results/section_4_2_4_figures/
-/results/section_4_2_4_figures/*
-!/results/section_4_2_4_figures/figure_4_5_NOTES.md
-!/results/section_4_2_4_figures/figure_4_5_metadata.json
-!/results/section_4_2_4_figures/figure_4_5_weight_optimization.png
-!/results/section_4_2_4_figures/figure_4_5_weight_optimization.svg
-!/results/section_4_2_4_figures/plot_weight_optimization.py
 !/results/section_4_2_5_error_analysis/
 /results/section_4_2_5_error_analysis/*
 !/results/section_4_2_5_error_analysis/candidate_coverage.csv
 !/results/section_4_2_5_error_analysis/confusion_matrix.csv
 !/results/section_4_2_5_error_analysis/recall_upper_bound.csv
-!/results/section_4_2_5_error_analysis/run_audit.py
-!/results/section_4_2_5_error_analysis/summary.json
-!/results/section_4_2_5_recall_methodology_audit/
-/results/section_4_2_5_recall_methodology_audit/*
-!/results/section_4_2_5_recall_methodology_audit/audit.py
-!/results/section_4_2_5_recall_methodology_audit/summary.csv
-!/results/section_4_2_5_recall_methodology_audit/test_audit.py
 !/results/sun397_gold_coverage_audit/
 /results/sun397_gold_coverage_audit/*
-!/results/sun397_gold_coverage_audit/bootstrap_intervals.csv
 !/results/sun397_gold_coverage_audit/coverage_summary.csv
-!/results/sun397_gold_coverage_audit/gold_count_distribution.csv
-!/results/sun397_gold_coverage_audit/metric_changes.csv
 !/results/sun397_gold_coverage_audit/metrics_by_cefr.csv
-!/results/sun397_gold_coverage_audit/metrics_by_gold_count.csv
 !/results/sun397_gold_coverage_audit/metrics_full_vs_nonempty.csv
-!/results/sun397_gold_coverage_audit/run_audit.py
-!/results/sun397_gold_coverage_audit/test_audit.py
 !/results/table_4_6_audit/
 /results/table_4_6_audit/*
-!/results/table_4_6_audit/reconstruct_v2.py
 !/results/table_4_6_audit/table_4_6_v2.csv
 !/results/table_4_7_audit/
 /results/table_4_7_audit/*
-!/results/table_4_7_audit/metric_differences.csv
-!/results/table_4_7_audit/metrics_by_level.csv
-!/results/table_4_7_audit/reconstruct_v2.py
 !/results/table_4_7_audit/table_4_7_v2.csv
-!/results/table_4_7_audit/test_reconstruction.py
-!/results/table_4_9_audit/
-/results/table_4_9_audit/*
-!/results/table_4_9_audit/audit.py
-!/results/table_4_9_audit/baseline_comparison.csv
-!/results/table_4_9_audit/baseline_sources.csv
-!/results/table_4_9_audit/bootstrap_comparison.csv
-!/results/table_4_9_audit/table_4_9_verified.csv
-!/results/table_4_9_audit/test_audit.py
 !/results/tau_sensitivity/
 /results/tau_sensitivity/*
-!/results/tau_sensitivity/run.py
 !/results/tau_sensitivity/tau_sensitivity.csv
-!/results/tau_sensitivity/tau_sensitivity.png
-!/results/tau_sensitivity/test_sensitivity.py
 
-# Historical environment export pins the initial source commit; keep it local.
-/requirements/v2-macos-arm64-py314.lock.txt
-
-# Holdout protocol linked from the public runbook.
-!/docs/FINAL_HOLDOUT_V2.md
+# Local development/publication helpers, retained on disk.
+/scripts/export_publication.py
+/scripts/analyze_v2_root_cause.py

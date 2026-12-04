@@ -1,0 +1,52 @@
+{
+  "purpose": "Published image identity lists; not replacements for historical sealed manifests or runtime dataset JSON",
+  "seed": 42,
+  "target_levels": [
+    "A2",
+    "B1",
+    "B2"
+  ],
+  "dataset_a_split": {
+    "development_fraction": 0.8,
+    "seed": 42,
+    "stratify": true
+  },
+  "datasets": {
+    "coco_val2017_images.csv": {
+      "images": 5000,
+      "records": 15000,
+      "dataset_metadata": {
+        "dataset_name": "MS COCO 2017 validation",
+        "dataset_version": "2017-val",
+        "dataset_role": "development_source",
+        "source": "https://cocodataset.org/; official instances_val2017.json and captions_val2017.json",
+        "number_of_samples": 15000
+      },
+      "source_dataset_json_sha256": "7142cd5b6a375e7f99d7777f6f55cc269e3b2ba6ee1d4da234cdf2f5ee9e2ef1"
+    },
+    "sun397_images.csv": {
+      "images": 2000,
+      "records": 6000,
+      "dataset_metadata": {
+        "dataset_name": "SUN397 stratified subset",
+        "dataset_role": "external_test",
+        "dataset_version": "SUN397-local-v1",
+        "number_of_samples": 6000,
+        "source": "https://vision.princeton.edu/projects/2010/SUN/; ClassName.txt; mirror=https://huggingface.co/zhengli97/SUN397_Dataset@99bbf6ad18ca4f01e47f8f96ca1a8b7e53cb235a"
+      },
+      "source_dataset_json_sha256": "079e0dfe7025c8fe7a4ba52b69c28b95b494aeacf3c60d92c8ec935a681e031a"
+    },
+    "coco_train2017_holdout_images.csv": {
+      "images": 2000,
+      "records": 6000,
+      "source_manifest_sha256": "e9d3b3041497e77456eae424f0774c79ccaaa7848df65bacb4bf9f2415e14115",
+      "selection_algorithm": "coco-train-blind-v1-rarest-label-largest-remainder-seeded-shuffle"
+    }
+  },
+  "sha256_overlap_between_datasets": 0,
+  "files_sha256": {
+    "sun397_images.csv": "625d9f7b7312d1e68d389e894f71767ab2f9aebbf7fc8a7cde3832270f77b3b9",
+    "coco_val2017_images.csv": "93dd6b797a13ffcae4cc07742820d2057ee35f7eae056bc6ceb07041c67d75db",
+    "coco_train2017_holdout_images.csv": "e793046c74ba9110101b32138ef1184efcc21c0ff26ae054eab7f10c61df4152"
+  }
+}

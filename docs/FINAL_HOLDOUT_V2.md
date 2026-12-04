@@ -32,7 +32,7 @@ Pillow implements a reproducible 64-bit horizontal dHash: runtime EXIF-oriented 
 
 `data/final_holdout_v2/` is published atomically from a staging directory and is never regenerated in place. It contains the dataset, image hashes, selection metadata/exclusions, reference statistics, perceptual candidates, manifest and `manifest.sha256`. The manifest seals artifact hashes, source annotation/resource/dataset hashes, selected image IDs/paths/hashes, seed, algorithm, code hashes and dependency versions. The selected original image bytes remain at their train2017 paths; no conversion or rewriting occurs.
 
-Verification checks the seal, all artifact hashes, grouping/counts, annotation/resources, original dataset JSON files and optionally strict image validation/hash values. The dataset loader verifies the seal before loading `final_holdout.json`. Role `final_blind_holdout` and split `final_blind_holdout` cannot be relabeled as development through normal partition APIs. Weight optimization, hyperparameter/threshold callbacks, grouped development splitting/CV, protected normalization fitting and development ablation are rejected before computation. Current experiment/ablation runners also reject this new split; this task does not add blind evaluation execution.
+Verification checks the seal, all artifact hashes, grouping/counts, annotation/resources, original dataset JSON files and optionally strict image validation/hash values. The dataset loader verifies the seal before loading `final_holdout.json`. Role `final_blind_holdout` and split `final_blind_holdout` cannot be relabeled as development through normal partition APIs. Weight optimization, hyperparameter/threshold callbacks, grouped development splitting/CV, protected normalization fitting and development ablation are rejected before computation. Current experiment/ablation runners also reject this new split; the final sealed evaluation is implemented separately in `v2/final_evaluation.py` and `scripts/evaluate_v2_final.py`, requiring the original sealed inputs.
 
 Hashes provide tamper evidence, not protection against someone deliberately rewriting both a manifest and its seal. Archive the published manifest hash independently (for example in the thesis protocol or version control). Keep frozen reference resources and source files available for verification. Low-level numeric fitting APIs cannot infer data provenance from arrays; always use the protected dataset-aware tuning APIs.
 
@@ -55,4 +55,8 @@ Verify without inference:
 .venv/bin/python -m pytest -q tests/test_final_holdout.py
 ```
 
-Do not run models, baselines, ablations or final performance metrics on this holdout during v2 development. Future final evaluation must require an explicitly frozen v2 configuration and a dedicated approved evaluation path.
+Do not run models, baselines, ablations or final performance metrics on this holdout during v2 development. Final evaluation requires the explicitly frozen v2 configuration and the dedicated sealed evaluation path. The historical evaluation has been completed; a reused holdout is no longer untouched for subsequent adaptive studies. Portable inference does not bypass this boundary.
+
+## Published identity list
+
+`data/manifests/coco_train2017_holdout_images.csv` records the 2000 selected image IDs, original relative filenames and hashes without reference labels. It is not a replacement for the historical sealed manifest.

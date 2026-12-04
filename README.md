@@ -1,98 +1,56 @@
-# vocabulary-ranking
+# Метод багатокритеріального ранжування англомовної лексики на основі аналізу об’єктів і контексту зображень засобами глибокого навчання
 
-Програмний прототип методу багатокритеріального ранжування англомовної лексики за об’єктами та контекстом зображення, розроблений у межах кваліфікаційної роботи магістра.
+`vocabulary-ranking` — програмна реалізація методу, розробленого в межах кваліфікаційної роботи магістра. Метод формує англомовні лексичні рекомендації за змістом зображення та цільовим рівнем CEFR.
 
-На вході — локальне зображення, цільовий CEFR і кількість рекомендацій. На виході — рейтинг слів із частковими оцінками, інтегральною оцінкою та provenance. API-сервера, вебінтерфейсу та бази даних немає.
+Програма завантажує зображення, виявляє об’єкти моделлю **YOLO11n**, генерує опис за допомогою **Salesforce/blip-image-captioning-base**, формує лексичних кандидатів і використовує **openai/clip-vit-base-patch32** для оцінювання семантичної відповідності. Результат — TOP-5 слів для A2, B1 або B2 з критеріальними та інтегральними оцінками.
 
-## Метод і моделі
+## Можливості та критерії
 
-Послідовність: RGB preprocessing → YOLO objects → BLIP caption/context → нормалізовані кандидати → п’ять критеріїв → normalization layer → Weighted Sum → TOP-K.
+- Оброблення локальних JPG/JPEG, PNG і WEBP із перевіркою відповідності формату розширенню.
+- Генерація й нормалізація кандидатів за виявленими об’єктами та описом зображення.
+- Обчислення п’яти критеріїв:
 
-| Компонент | Реалізація |
+| Критерій | Призначення |
 |---|---|
-| Детектор | Ultralytics `yolo11n.pt`, assets `v8.3.0` |
-| Captioning | `Salesforce/blip-image-captioning-base`, revision `82a37760796d32b1411fe092ab5d4e227313294b` |
-| Semantic | `openai/clip-vit-base-patch32`, revision `3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268` |
-| Лексична нормалізація | simplemma; у v2 criterion-context також spaCy і WordNet |
+| Visual | Візуальна вираженість: впевненість, площа, кількість і положення об’єктів |
+| Semantic | Семантична відповідність слова зображенню за CLIP |
+| CEFR | Відповідність складності слова цільовому рівню |
+| Educational | Частотний показник навчальної доцільності |
+| Context | Придатність за контекстними свідченнями |
 
-Критерії: **Visual** — confidence, площа, кількість і положення об’єктів; **Semantic** — CLIP image–text compatibility; **CEFR** — відповідність цільовому рівню; **Educational** — нормована логарифмована частотність; **Context** — композиція явних контекстних свідчень. Усі scores bounded до `[0,1]`. Default normalization — identity. Це автоматичні proxy-оцінки, а не підтверджені людські судження чи виміряні результати навчання.
+- Нормалізація, зважене агрегування, детерміноване сортування та збереження JSON.
+- Підготовка наборів даних, development-only налаштування, baseline, абляційне й незалежне оцінювання.
 
-**Загальний CLI і історичний frozen Proposed v2 — різні режими.** Фінальний v2 використовує v1 candidate generator та окремий v2 context для scorer-ів; Educational/Context мають нульові фінальні ваги. `configs/pipeline.json` — робочий приклад загального pipeline, а не заміна historical sealed configuration. Подробиці — [PUBLICATION.md](docs/PUBLICATION.md).
+**Фінальний Proposed v2 обчислює всі п’ять критеріїв, але ваги Educational і Context дорівнюють нулю.** Ваги Visual, Semantic та CEFR становлять відповідно `0.1812244759472397`, `0.1272227096219571`, `0.6915528144308032`; τ = 2, нормалізація — identity. Цей запуск використовує незмінний v1 candidate generator та окремий v2 контекст для критеріїв.
+
+Основні технології: Python, PyTorch, Transformers, Ultralytics, Pillow, NumPy, simplemma, spaCy і WordNet. Вебінтерфейс та API-сервер не реалізовані.
+
+## Дані та лексичні ресурси
+
+- **MS COCO val2017:** 5000 зображень; 4000 development і 1000 internal test.
+- **SUN397:** 100 категорій × 20 зображень; 2000 зображень для міждоменного оцінювання.
+- **MS COCO train2017:** окрема контрольна вибірка 2000 зображень для фінального blind holdout.
+- **EFLLex:** CEFR-лексикон A1–C1; **SUBTLEX-US:** частотність `SUBTL_WF`.
+
+Кожне експериментальне зображення оцінюється для A2/B1/B2. Розбиття виконується за фізичними зображеннями, а налаштування дозволено лише на development. Офіційні анотації COCO та scene labels SUN397 використовуються для незалежних від прогнозів автоматичних еталонів. Деталі й опубліковані переліки зображень — [data/README.md](data/README.md), правила еталонів — [GROUND_TRUTH.md](docs/GROUND_TRUTH.md).
 
 ## Структура
 
 ```text
-src/vocabulary_ranking/  models, vision, context, vocabulary, criteria,
-                        cefr, lexical, ranking, pipeline, inference,
-                        resources, datasets, evaluation, v2
-scripts/                підготовка даних/NLP, запуск, tuning, freeze, evaluation
-configs/                конфігураційні приклади та дослідницькі протоколи
-requirements/           платформні lock-файли та v2 NLP-залежності
-tests/                  unit tests, synthetic fixtures, opt-in integration tests
-docs/                   технічні інструкції
-results/                лише явно дозволені scripts і компактні підсумки
-data/                   інструкції; зовнішні файли отримуються окремо
+src/vocabulary_ranking/  моделі даних, аналіз зображень, кандидати, критерії,
+                        ранжування, pipeline, ресурси, datasets, evaluation, v2
+scripts/                підготовка, налаштування, запуск і перевірка експериментів
+configs/                параметри методу та експериментальних процедур
+requirements/           залежності та платформні lock-файли
+tests/                  тести й synthetic fixtures
+docs/                   технічна документація
+data/                   інструкції та компактні переліки зображень
+results/                вибрані остаточні таблиці експериментів
 ```
 
-## Середовище й установлення
+## Установлення
 
-Package metadata: Python ≥3.10. Історичні lock-файли призначені для **macOS ARM64 / Python 3.14**, а не для всіх платформ. PyTorch/CUDA потрібно встановлювати сумісно з власною платформою. Звичайна інсталяція з діапазонами версій не гарантує точного історичного відтворення.
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[inference,v2,diagnostics,datasets,dev]'
-python -m pip install -r requirements/v2-nlp.txt
-```
-
-Для історичного платформного набору версій доступні `requirements/inference-macos-arm64-py314.lock.txt` та `requirements/publication-macos-arm64-py314.lock.txt`. NLP-ресурси v2 готуються через `python scripts/prepare_v2_nlp.py`; це окреме завантаження, не частина unit tests. Див. [MODEL_SETUP.md](docs/MODEL_SETUP.md) і [V2_DEVELOPMENT.md](docs/V2_DEVELOPMENT.md).
-
-## Зовнішні ресурси
-
-Датасети, ваги, корпуси, похідні lexical CSV і фотографії не входять до Git. Перевірте умови відповідних джерел перед використанням і поширенням.
-
-1. Отримайте EFLLex з [офіційного ресурсу](https://cental.uclouvain.be/cefrlex/static/resources/en/EFLLex.tsv) та SUBTLEX-US з [офіційного ресурсу Ghent University](https://www.ugent.be/pp/experimentele-psychologie/en/research/documents/subtlexus). Потрібна колонка `SUBTL_WF`/`SUBTLWF`, не raw count.
-2. Підготуйте локальні ресурси:
-
-```bash
-python -m vocabulary_ranking prepare-lexical-resources \
-  --efllex /path/to/EFLLex.tsv --subtlex-us /path/to/SUBTLEX-US.txt --output-dir data
-```
-
-Утворяться `data/cefr.csv`, `data/lexical_statistics.csv`, профілі та metadata з контрольними сумами. Реальні значення не генеруються мовною моделлю. Деталі — [data/README.md](data/README.md).
-
-3. Завантажте pinned моделі, а потім перевірте кеш:
-
-```bash
-python -m vocabulary_ranking download-models --cache-dir .cache/models
-python -m vocabulary_ranking download-models --cache-dir .cache/models --offline
-```
-
-4. Для реального smoke test на власній фотографії:
-
-```bash
-python -m vocabulary_ranking smoke-test-models \
-  --image /path/to/image.jpg --cache-dir .cache/models --device cpu
-```
-
-Smoke test реально виконує моделі; offline cache має бути підготовлений. Підтримуються статичні JPG/JPEG, PNG, WEBP; encoded format має відповідати розширенню. EXIF orientation виправляється, оригінальна RGB-версія зберігається без загального resize.
-
-## Запуск одного зображення
-
-Після створення lexical CSV:
-
-```bash
-python -m vocabulary_ranking --image /path/to/image.jpg --level B1 \
-  --top-k 5 --config configs/pipeline.json --device cpu --explain --output result.json
-```
-
-CLI показує Rank, Word, Visual, Semantic, CEFR, Educational, Context, Final. JSON містить повний `RankingResult`. Доступні `--ranking-method proposed|visual|semantic|cefr|educational`. `proposed` тут означає weighted strategy загального pipeline; ця назва сама по собі не активує frozen v2.
-
-## Переносимий запуск фінального Proposed v2
-
-Цей режим використовує фінальні параметри та ту саму композицію компонентів, що й історичний Proposed v2: незмінний v1 candidate generator, окремий v2 criterion-context, identity normalization, τ = 2. Ваги: Visual = 0.1812244759472397, Semantic = 0.1272227096219571, CEFR = 0.6915528144308032, Educational = Context = 0. Наукові параметри перевіряються за fingerprint; ресурсні шляхи можна змінювати. Це новий inference, **не historical sealed replay**.
-
-Після clone працюйте з кореня репозиторію. Для перевіреного macOS ARM64 / Python 3.14 середовища:
+Пакет вимагає Python ≥3.10. Перевірений точний набір залежностей — **macOS ARM64 / Python 3.14 / CPU**:
 
 ```bash
 python3.14 -m venv .venv
@@ -102,63 +60,61 @@ python -m pip install --no-deps --no-build-isolation -e .
 python -m pip check
 ```
 
-На інших платформах застосовуйте інсталяцію extras вище; точний числовий збіг між платформами не гарантується. Підготуйте EFLLex/SUBTLEX-US командою вище (SUBTLEX-US також приймається як ZIP), потім NLP та моделі:
+Для іншої платформи встановіть сумісний PyTorch/torchvision і пакет з extras:
 
 ```bash
+python -m pip install -e '.[inference,v2,diagnostics,datasets,dev]'
+python -m pip install -r requirements/v2-nlp.txt
+```
+
+Точний числовий збіг на інших платформах не гарантується. Підготовку моделей, revisions і вимоги середовища наведено в [MODEL_SETUP.md](docs/MODEL_SETUP.md).
+
+## Підготовка ресурсів
+
+Отримайте [EFLLex](https://cental.uclouvain.be/cefrlex/static/resources/en/EFLLex.tsv) та [офіційний SUBTLEX-US](https://www.ugent.be/pp/experimentele-psychologie/en/research/documents/subtlexus). Приймаються текстовий SUBTLEX-US або його ZIP.
+
+```bash
+python -m vocabulary_ranking prepare-lexical-resources \
+  --efllex /path/to/EFLLex.tsv --subtlex-us /path/to/SUBTLEX-US.zip --output-dir data
 python scripts/prepare_v2_nlp.py --directory .cache/v2-nlp
-python scripts/prepare_v2_nlp.py --directory .cache/v2-nlp --verify
 python -m vocabulary_ranking download-models --cache-dir .cache/models --device cpu
 python -m vocabulary_ranking download-models --cache-dir .cache/models --offline --device cpu
-python -m vocabulary_ranking proposed-v2 --image /path/to/image.jpg --output result_v2.json
 ```
 
-Якщо системний Python на macOS повідомляє `CERTIFICATE_VERIFY_FAILED`, задайте довірений CA bundle перед завантаженням: `export SSL_CERT_FILE="$(python -m certifi)"`. Перевірку TLS не вимикайте.
+На macOS за помилки `CERTIFICATE_VERIFY_FAILED` задайте довірений CA bundle: `export SSL_CERT_FILE="$(python -m certifi)"`. Перевірку TLS не вимикайте. Ваги й ресурси завантажуються окремо; їхні умови використання діють незалежно від коду проєкту.
 
-Без `--level` один запуск повертає A2, B1, B2 зі спільними результатами моделей. Один рівень:
+## Запуск фінального Proposed v2
+
+Працюйте з кореня репозиторію та передайте власне зображення:
 
 ```bash
-python -m vocabulary_ranking proposed-v2 --image /path/to/image.jpg --level B1 --output result_B1.json
+python -m vocabulary_ranking proposed-v2 \
+  --image /path/to/image.jpg --output result_v2.json
 ```
 
-Опції `--config configs/proposed_v2.portable.json`, `--resource-dir data`, `--cache-dir .cache/models`, `--nlp-dir .cache/v2-nlp` дозволяють явно задати розташування. Відносні шляхи всередині JSON обчислюються від каталогу конфігурації, CLI overrides — від поточного каталогу. За замовчуванням CPU відповідає історичному runtime; `--device auto` або `--device cuda` змінює лише пристрій виконання. Inference працює offline після підготовки ресурсів та щоразу реально запускає моделі, без читання старих inference-кешів. Навіть для одного виведеного рівня спільна фінальна процедура обчислює всі три CEFR-матриці.
-
-JSON містить objects, caption, обидва context views, повні candidate matrices, усі rankings, TOP-5, п’ять критеріїв, Final, незаповнені позиції та runtime provenance. Консоль показує TOP-5. Scores є автоматичними оцінками, а не експертними висновками. Контрольні суми lexical CSV перевіряються: інша версія ресурсів потребує окремого дослідницького протоколу, а не мовчазної підміни final v2. Missing/invalid resources або зміна наукових параметрів завершують запуск помилкою.
-
-## Експериментальний протокол
-
-Вхідні дані — незалежні анотації, а не прогнози методу. Для COCO використовуються official categories і human captions, для SUN397 — scene labels з обмеженою повнотою еталона. Правила описано у [GROUND_TRUTH.md](docs/GROUND_TRUTH.md).
-
-Dataset A: COCO val2017. Розбиття 80/20 виконується на рівні зображень до розгортання A2/B1/B2; SHA-256 захищає від same-image leakage. Dataset B: детермінована SUN397-підмножина 100 × 20, виключно evaluation-only.
+Без `--level` повертаються три рейтинги A2/B1/B2 зі спільними результатами моделей. Для одного рівня:
 
 ```bash
-python -m vocabulary_ranking download-sun397 --help
-python scripts/prepare_image_datasets.py --help
-python scripts/run_full_experiment.py --help
+python -m vocabulary_ranking proposed-v2 \
+  --image /path/to/image.jpg --level B1 --output result_B1.json
 ```
 
-SUN397 mirror надає монолітний архів: автоматичний downloader потребує повного завантаження, але витягає лише вибрані файли. Джерело й revision закріплені; див. [SUN397_ACQUISITION.md](docs/SUN397_ACQUISITION.md).
+Опції `--config`, `--resource-dir`, `--cache-dir`, `--nlp-dir` задають розташування конфігурації й ресурсів. За замовчуванням використовується `configs/proposed_v2.portable.json` і CPU; `--device auto` або `--device cuda` змінює пристрій виконання. Відносні шляхи JSON обчислюються від каталогу конфігурації, CLI overrides — від поточного каталогу.
 
-Загальний protocol runner приймає `--config configs/experiment.json` та `--resume`. Шляхи, анотації і ресурси потрібно підготувати перед реальним запуском. Цей загальний протокол не підміняє спеціальну фінальну v2 процедуру.
+Консоль показує TOP-5; JSON містить об’єкти, caption, контекст, кандидатів, критеріальні матриці, повні рейтинги, Final, незаповнені позиції та provenance. Кожен запуск реально виконує моделі; попередні inference-кеші не потрібні. Спільна фінальна процедура обчислює всі три CEFR-матриці навіть за виведення одного рівня.
 
-V2 scripts: `compare_v2_development.py`, `tune_v2_development.py`, `freeze_v2_final.py`, `evaluate_v2_final.py`. Налаштування дозволено тільки на development. Вкладена схема: grouped outer folds та inner holdout; пошук ваг — anchors і full/sparse Dirichlet, objective — macro NDCG@5. Фінальна конфігурація фіксується до незалежного тестування. Аналіз τ є окремим fixed-weight sensitivity analysis, не автоматичним оновленням final method.
+## Експерименти та перевірка
 
-**Історичний final-v2 replay після самого clone недоступний:** потрібні sealed manifests, cached matrices, початкові resources/models, точне середовище та локальні bindings. Оригінальні frozen JSON/checksum збережені локально незмінними та не входять до публікаційного набору. Не можна замінити їх portable JSON і назвати це тим самим історичним seal. Див. [PUBLICATION.md](docs/PUBLICATION.md).
-
-## Тести
+Підготовка даних і порядок незалежного оцінювання: [EXPERIMENT_RUNBOOK.md](docs/EXPERIMENT_RUNBOOK.md). Налаштування ваг: [V2_TUNING.md](docs/V2_TUNING.md). SUN397: [SUN397_ACQUISITION.md](docs/SUN397_ACQUISITION.md).
 
 ```bash
-python -m pip install -e '.[inference,dev,diagnostics,v2,datasets]'
 python -m pytest -q
 ```
 
-Звичайні тести використовують mocks і synthetic fixtures; важкі integration tests opt-in. Реальні тести потребують окремих локальних ресурсів та відповідних environment variables. Публікаційні дослідницькі helpers у `results/` можуть потребувати приватного архіву; вони не належать до default `testpaths`.
+Основні тести використовують mocks і synthetic fixtures. Реальні integration tests потребують окремих ресурсів та явного ввімкнення.
 
-## Результати й межі відтворення
+## Обмеження
 
-У `results/` збережено вибрані остаточні aggregate CSV, рисунки та scripts їх перевірки. Оригінальні числа не змінені. Первинні великі результати, зображення, checkpoint-и, проміжні diagnostics і дублікати не публікуються в Git. Зміст і залежності перелічено у [PUBLICATION.md](docs/PUBLICATION.md).
+Автоматичні рекомендації не є експертно підтвердженими оцінками або вимірюванням результативності навчання. Відсутність слова в автоматичному еталоні не доводить його семантичної неправильності. Еталони SUN397 обмежені назвами сцен. TOP-5 може бути неповним за малої кількості кандидатів.
 
-Метрики вимірюють відповідність автоматичному еталону. Відсутність слова в ньому не доводить семантичної неправильності. Демонстраційні рекомендації не є експертними оцінками.
-
-## Ліцензування
-
-Ліцензію власного коду ще не обрано авторкою; цей репозиторій не декларує open-source ліцензію. Ліцензії сторонніх моделей, пакетів і ресурсів діють окремо. Файли даних і фотографії з непідтвердженими умовами поширення не включені.
+Датасети, ваги, великі анотації та inference-кеші не входять до Git. Переносимий inference відокремлений від точного historical sealed replay; технічні обмеження останнього описано в [PUBLICATION.md](docs/PUBLICATION.md). Ліцензію власного коду авторкою ще не визначено; ліцензії сторонніх компонентів застосовуються окремо.
