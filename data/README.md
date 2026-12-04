@@ -1,33 +1,33 @@
 # Набори даних і лексичні ресурси
 
-У Git зберігаються інструкції й компактні переліки зображень, а не фото, raw annotations або великі runtime datasets. Для кожного зображення експериментальні записи утворюються на рівнях A2, B1, B2.
+## Використані набори даних
 
-## Використані вибірки
-
-| Набір | Фактичний обсяг | Призначення |
+| Набір | Обсяг використаної вибірки | Призначення |
 |---|---:|---|
-| MS COCO val2017 | 5000 зображень / 15000 записів | Dataset A: 4000 development (12000 записів), 1000 internal test (3000 записів) |
-| SUN397 subset | 100 сцен × 20 = 2000 зображень / 6000 записів | Dataset B: cross-domain evaluation-only |
-| MS COCO train2017 subset | 2000 зображень / 6000 записів | Окремий фінальний v2 blind holdout |
+| MS COCO val2017 | 5000 зображень / 15000 записів | Набір A: 4000 зображень для налаштування, 1000 — для внутрішнього тестування |
+| SUN397 | 100 категорій × 20 = 2000 зображень / 6000 записів | Набір B: лише міждоменне тестування |
+| MS COCO train2017 | 2000 зображень / 6000 записів | Окрема контрольна вибірка для незалежного фінального тестування Proposed v2 |
 
-Офіційний COCO: [сторінка отримання](https://cocodataset.org/#download), [умови використання](https://cocodataset.org/#termsofuse). Потрібні `val2017`, за потреби `train2017`, та `annotations_trainval2017` з `instances_val2017.json`, `captions_val2017.json`, `instances_train2017.json`, `captions_train2017.json`.
+Кожне зображення оцінюється для рівнів A2, B1 і B2. Налаштування параметрів і нормалізації дозволено лише на настроювальній частині набору A. Внутрішня, міждоменна та фінальна контрольна вибірки не використовуються для вибору параметрів.
 
-Офіційний SUN397: [Princeton University](https://vision.princeton.edu/projects/2010/SUN/). За недоступності оригінального binary endpoint застосовується pinned mirror [zhengli97/SUN397_Dataset](https://huggingface.co/zhengli97/SUN397_Dataset/tree/99bbf6ad18ca4f01e47f8f96ca1a8b7e53cb235a). Це SUN397, а не інший датасет. Downloader потребує повного archive, але витягає лише 100 × 20 зображень; див. [SUN397_ACQUISITION.md](../docs/SUN397_ACQUISITION.md).
+Офіційні джерела: [MS COCO](https://cocodataset.org/#download) та [SUN397, Princeton University](https://vision.princeton.edu/projects/2010/SUN/). Для COCO потрібні зображення й анотації об’єктів і текстових описів із `annotations_trainval2017`. За недоступності оригінального архіву SUN397 використовується [дзеркало з зафіксованою версією](https://huggingface.co/zhengli97/SUN397_Dataset/tree/99bbf6ad18ca4f01e47f8f96ca1a8b7e53cb235a).
 
-## Опубліковані переліки
+Зображення та великі анотації не включено до репозиторію. Умови використання й поширення зовнішніх ресурсів визначають їхні правовласники; для COCO див. [умови використання](https://cocodataset.org/#termsofuse).
 
-- `manifests/coco_val2017_images.csv`: 5000 image IDs, relative filenames, SHA-256, development/internal split і primary category.
-- `manifests/sun397_images.csv`: 2000 group IDs, original SUN relative paths, SHA-256 і scene labels; усі належать cross-domain test.
-- `manifests/coco_train2017_holdout_images.csv`: 2000 official image IDs, relative filenames, SHA-256 і primary category.
-- `manifests/metadata.json`: seed 42, CEFR levels, кількості, source snapshot hashes і checksums CSV.
+## Переліки використаних зображень
 
-Ці переліки експортовано з фактичних локальних dataset/split/holdout artifacts без зміни відбору. Вони не містять captions, segmentation, еталонної релевантності або абсолютних локальних шляхів. Підтверджено унікальність image hashes у кожній вибірці та відсутність SHA-256 overlap між трьома наборами. Усі три CEFR-варіанти зображення мають одну ідентичність і partition.
+Каталог `manifests/` містить:
 
-Переліки дозволяють визначити точний склад історичних вибірок і перевірити отримані файли. Вони **не є** runtime dataset JSON, API split manifest або sealed holdout manifest. Початкові seals/fingerprints не можна переносити на заново створені файли без перевірки. SUN prepared filenames могли бути безпечно виправлені відповідно до encoded format; `relative_image` зберігає оригінальний member path, а SHA-256 визначає байти зображення. За mismatch не підміняйте файл автоматично.
+- `coco_val2017_images.csv` — ідентифікатори 5000 зображень, назви файлів і належність до настроювальної або внутрішньої тестової вибірки;
+- `sun397_images.csv` — перелік 2000 зображень, відносні шляхи та категорії сцен;
+- `coco_train2017_holdout_images.csv` — ідентифікатори 2000 зображень фінальної контрольної вибірки;
+- `metadata.json` — відомості про джерела, обсяги, рівні CEFR, початкове значення генератора випадкових чисел та контрольні суми переліків.
 
-## Підготовка Dataset A і Dataset B
+CSV також містять SHA-256 зображень. Переліки фіксують фактичний склад вибірок, але не замінюють файли даних для виконання експериментів. Межі відтворення історичних досліджень описано в [PUBLICATION.md](../docs/PUBLICATION.md).
 
-Спочатку підготуйте lexical CSV, як нижче. Отримайте official COCO val2017 та annotations. Для SUN397:
+## Підготовка наборів даних
+
+Виконуйте команди з кореня репозиторію після підготовки лексичних ресурсів, описаної нижче. Отримайте офіційні зображення COCO та каталог анотацій.
 
 ```bash
 python -m vocabulary_ranking download-sun397 \
@@ -38,13 +38,9 @@ python scripts/prepare_image_datasets.py \
   --sun397 data/SUN397_subset --output-dir data --seed 42
 ```
 
-Утворюються `dataset_a.json`, `dataset_b.json`, `splits/dataset_a_split.json` і dataset statistics. Grouped stratified 80/20 розбиття Dataset A виконується за фізичними зображеннями до expansion A2/B1/B2; збережений manifest повторно використовується, а не випадково замінюється. SHA-256 захищає від повторення тих самих байтів у різних partitions/datasets. Strict validation узгоджена з runtime preprocessing. Стратифікація COCO враховує категорії без розриву груп; SUN397 має фіксовану кількість зображень кожної вибраної сцени.
+Завантаження SUN397 потребує повного архіву, але видобуваються лише вибрані 2000 зображень. Створюються `dataset_a.json`, `dataset_b.json`, `splits/dataset_a_split.json` і звіт про дані. Розбиття 80/20 виконується за зображеннями: усі три варіанти CEFR залишаються в одній частині. Збережене розбиття повторно використовується; перевіряється відсутність однакових зображень між вибірками. Подробиці — [SUN397_ACQUISITION.md](../docs/SUN397_ACQUISITION.md).
 
-Після повторної підготовки порівняйте склад, hashes і partitions з опублікованими CSV. Інша версія вихідних даних або eligibility може змінити результат алгоритмічного відбору; для точного складу орієнтуйтеся на збережені переліки.
-
-## Незалежний COCO train2017 holdout
-
-Вибір проводиться лише за train annotations і валідністю файлів: rarest-label strata, proportional quotas, seeded shuffle (42). Відкидаються exact-hash overlaps із Dataset A/B і duplicates; captions, lexical coverage та прогнозовані метрики не визначають відбір. Після вибору формуються незалежні references з official categories і human captions.
+Для підготовки окремої контрольної вибірки COCO train2017:
 
 ```bash
 python scripts/prepare_final_holdout.py \
@@ -54,18 +50,16 @@ python scripts/prepare_final_holdout.py \
 python scripts/prepare_final_holdout.py --verify --output data/final_holdout_v2
 ```
 
-Потрібні достатні original train files й lexical CSV. Не перегенеровуйте наявний historical holdout: використовуйте новий output для нового дослідження. Подробиці — [FINAL_HOLDOUT_V2.md](../docs/FINAL_HOLDOUT_V2.md). Після завершеного оцінювання повторне використання цього набору для аналізу не робить його знову untouched.
+Порівнюйте підготовлені вибірки з опублікованими переліками. Не перезаписуйте збережені дані завершених досліджень; для нових експериментів використовуйте окремі вихідні каталоги. Повторне використання вже оціненої контрольної вибірки не робить її знову незалежною від подальшого налаштування. Процедуру відбору й обмеження наведено в [FINAL_HOLDOUT_V2.md](../docs/FINAL_HOLDOUT_V2.md), загальний порядок роботи — в [EXPERIMENT_RUNBOOK.md](../docs/EXPERIMENT_RUNBOOK.md).
 
 ## Лексичні ресурси
 
-- [EFLLex](https://cental.uclouvain.be/cefrlex/static/resources/en/EFLLex.tsv): CEFR A1–C1; для lemma використовується перший рівень із додатною частотою.
-- [SUBTLEX-US, Ghent University](https://www.ugent.be/pp/experimentele-psychologie/en/research/documents/subtlexus): `SUBTL_WF` / `SUBTLWF`, частотність на мільйон слів.
+- [EFLLex](https://cental.uclouvain.be/cefrlex/static/resources/en/EFLLex.tsv) — лексичний ресурс CEFR A1–C1. Для леми визначається перший рівень із додатною частотою.
+- [SUBTLEX-US, Ghent University](https://www.ugent.be/pp/experimentele-psychologie/en/research/documents/subtlexus) — частотність англійських слів на мільйон слів за полем `SUBTL_WF` / `SUBTLWF`.
 
 ```bash
 python -m vocabulary_ranking prepare-lexical-resources \
   --efllex /path/to/EFLLex.tsv --subtlex-us /path/to/SUBTLEX-US.zip --output-dir data
 ```
 
-Результат: `cefr.csv` (`word,cefr`), `lexical_statistics.csv` (`word,frequency`), профілі та metadata. Ресурси не створюються мовною моделлю. Portable final-v2 перевіряє hashes відповідних таблиць і відхиляє несумісну версію.
-
-Tuning дозволено лише на Dataset A development; internal test, SUN397 і blind holdout не використовуються для fitting normalization чи вибору ваг/порогів/моделей. Умови розповсюдження зображень та зовнішніх ресурсів перевіряйте окремо; вони не ліцензуються цим репозиторієм. Synthetic fixtures розміщено в `tests/fixtures/`.
+Підтримуються текстовий файл SUBTLEX-US або ZIP-архів. Команда створює `cefr.csv` (`word,cefr`), `lexical_statistics.csv` (`word,frequency`), профілі та метадані оброблення. Фінальний Proposed v2 перевіряє сумісність цих таблиць; докладні вимоги наведено в [PUBLICATION.md](../docs/PUBLICATION.md). Лексичні таблиці отримуються із зазначених джерел, а не генеруються мовною моделлю.
