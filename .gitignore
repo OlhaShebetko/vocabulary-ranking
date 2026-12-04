@@ -46,15 +46,8 @@ htmlcov/
 /configs/experiment.v2.final.sha256
 /requirements/v2-macos-arm64-py314.lock.txt
 
-# Reviewed technical documentation.
-/docs/*
-!/docs/EXPERIMENT_RUNBOOK.md
-!/docs/FINAL_HOLDOUT_V2.md
-!/docs/GROUND_TRUTH.md
-!/docs/MODEL_SETUP.md
-!/docs/PUBLICATION.md
-!/docs/SUN397_ACQUISITION.md
-!/docs/V2_TUNING.md
+# Technical archive remains local.
+/docs/
 
 # Final aggregate tables only.
 /results/*
