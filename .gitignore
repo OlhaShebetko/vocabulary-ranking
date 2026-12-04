@@ -35,9 +35,6 @@ htmlcov/
 # External resources remain local; publish only identity lists/instructions.
 /data/*
 !/data/README.md
-!/data/splits/
-/data/splits/*
-!/data/splits/README.md
 !/data/manifests/
 /data/manifests/*
 !/data/manifests/coco_train2017_holdout_images.csv
